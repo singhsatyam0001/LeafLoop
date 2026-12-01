@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LeafLoop – Shop Sustainably</title>
+<style>
+:root{--bg:#f6f8f2;--card:#fff;--tx:#1f2d22;--mu:#5d6e61;--g:#2f7d4f;--g2:#e1f0e6;--bd:#d9e2d7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--tx:#e8f1ea;--mu:#9ab0a0;--g:#5fc388;--g2:#223a2a;--bd:#2c3d31}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:20px;color:var(--g)}header input{flex:1;min-width:140px}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}.pr{background:var(--g);color:#fff;border-color:var(--g)}
+.hero{padding:40px 20px;text-align:center;background:var(--g2)}.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px)}.hero p{color:var(--mu);margin:4px 0}
+.stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:16px}.stats b{display:block;font-size:24px;color:var(--g)}
+main{max-width:1100px;margin:auto;padding:20px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.em{font-size:48px;text-align:center;background:var(--g2);border-radius:8px;padding:10px;cursor:pointer}
+.tag{font-size:12px;background:var(--g2);color:var(--g);padding:2px 8px;border-radius:99px;width:fit-content}.mu{color:var(--mu);font-size:13px}
+section{margin-top:36px}h2{margin:0 0 12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);max-width:460px;width:92%}
+dialog::backdrop{background:#0008}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0}
+form{display:grid;gap:8px}footer{text-align:center;padding:30px;color:var(--mu)}
+</style></head><body>
+<header><span class="logo">🌿 LeafLoop</span><input id="q" placeholder="Search eco products…"><button onclick="openAcc()" id="accBtn">Account</button><button class="pr" onclick="openCart()">Cart (<span id="cn">0</span>)</button></header>
+<div class="hero"><h1>Everyday essentials, kinder to the planet</h1><p>Reusable, bamboo, recycled and plastic-free goods. Code <b>ECO10</b> gives 10% off.</p>
+<div class="stats"><div><b id="s1">0</b><span class="mu">kg CO₂ saved by your cart</span></div><div><b id="s2">0</b><span class="mu">plastic items avoided</span></div></div></div>
+<main>
+<div class="bar"><select id="cat"></select><select id="sort"><option value="">Sort</option><option value="p">Price: low to high</option><option value="r">Top rated</option><option value="c">Most CO₂ saved</option></select>
+<label class="mu">Max ₹<span id="mv">2000</span> <input type="range" id="mx" min="100" max="2000" step="50" value="2000"></label></div>
+<div class="grid" id="grid"></div>
+<section><h2>Eco-blog</h2><div class="two" id="blog"></div></section>
+<section class="card"><h2>Join the green newsletter</h2><form id="nl"><input type="email" id="ne" placeholder="you@email.com" required><button class="pr">Subscribe</button></form><div class="mu" id="nm"></div></section>
+</main><footer>© 2026 LeafLoop · Student e-commerce project</footer>
+<dialog id="dlg"></dialog>
+<script>
+const P=[
+{id:1,n:"Bamboo Toothbrush Set (4)",c:"Personal Care",p:249,r:4.6,co:0.4,pl:4,e:"🪥",d:"Biodegradable bamboo handles, BPA-free bristles."},
+{id:2,n:"Steel Water Bottle 750ml",c:"Reusables",p:699,r:4.8,co:2.1,pl:150,e:"🍶",d:"Double-wall, keeps drinks cold 24h."},
+{id:3,n:"Organic Cotton Tote Bag",c:"Reusables",p:299,r:4.5,co:0.9,pl:100,e:"👜",d:"Sturdy GOTS-certified cotton."},
+{id:4,n:"Recycled Paper Notebook",c:"Stationery",p:149,r:4.4,co:0.3,pl:1,e:"📓",d:"100% post-consumer paper, plantable cover."},
+{id:5,n:"Seed Pencil Pack (10)",c:"Stationery",p:179,r:4.7,co:0.2,pl:10,e:"✏️",d:"Plant the stub and grow herbs."},
+{id:6,n:"Beeswax Food Wraps",c:"Home",p:399,r:4.6,co:1.2,pl:60,e:"🍯",d:"Replaces cling film. Washable, 1-year life."},
+{id:7,n:"Coconut Fibre Scrub Pads",c:"Home",p:199,r:4.3,co:0.5,pl:12,e:"🧽",d:"Compostable kitchen scrubbers."},
+{id:8,n:"Bamboo Cutlery Kit",c:"Reusables",p:329,r:4.7,co:0.8,pl:200,e:"🥢",d:"Fork, spoon, knife, straw in a pouch."},
+{id:9,n:"Recycled Glass Tumblers (2)",c:"Home",p:549,r:4.5,co:1.4,pl:0,e:"🥛",d:"Hand-blown from reclaimed glass."},
+{id:10,n:"Solid Shampoo Bar",c:"Personal Care",p:279,r:4.6,co:0.7,pl:3,e:"🧼",d:"Plastic-free, vegan, 80 washes."},
+{id:11,n:"Jute Storage Basket",c:"Home",p:849,r:4.4,co:1.6,pl:20,e:"🧺",d:"Handwoven by local artisans."},
+{id:12,n:"Recycled Pen (5 pack)",c:"Stationery",p:99,r:4.2,co:0.3,pl:5,e:"🖊️",d:"Made from recycled bottles."}];
+const B=[["Why bamboo beats plastic","Fast-growing, low-water and compostable at end of life."],["5 swaps for a zero-waste kitchen","Start with wraps, scrubbers and a reusable bottle."],["Reading carbon labels","What “kg CO₂ saved” means and how we estimate it."]];
+let prods=P,cart={},user=null,rev={};
+const $=id=>document.getElementById(id),L=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+async function api(p,o){try{const r=await fetch('/api'+p,o);if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
+const cats=["All",...new Set(P.map(x=>x.c))];$('cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+function show(){let l=prods.filter(x=>(($('cat').value=="All"||!$('cat').value)||x.c==$('cat').value)&&x.p<=+$('mx').value&&x.n.toLowerCase().includes($('q').value.toLowerCase()));
+const s=$('sort').value;if(s=="p")l.sort((a,b)=>a.p-b.p);if(s=="r")l.sort((a,b)=>b.r-a.r);if(s=="c")l.sort((a,b)=>b.co-a.co);
+$('mv').textContent=$('mx').value;$('grid').innerHTML=l.map(x=>`<div class="card"><div class="em" onclick="detail(${x.id})">${x.e}</div><span class="tag">${x.c}</span><b>${x.n}</b><span class="mu">⭐ ${x.r} · 🌍 ${x.co} kg CO₂ saved</span><div class="row"><b>₹${x.p}</b><button class="pr" onclick="add(${x.id})">Add</button></div></div>`).join("")||"<p class='mu'>No products match.</p>"}
+['q','cat','sort','mx'].forEach(i=>$(i).addEventListener('input',show));
+function add(id){cart[id]=(cart[id]||0)+1;sync()}
+function sync(){L('cart',cart);const ids=Object.keys(cart);$('cn').textContent=ids.reduce((a,i)=>a+cart[i],0);
+$('s1').textContent=ids.reduce((a,i)=>a+cart[i]*P.find(x=>x.id==i).co,0).toFixed(1);$('s2').textContent=ids.reduce((a,i)=>a+cart[i]*P.find(x=>x.id==i).pl,0)}
+function detail(id){const x=P.find(y=>y.id==id),rs=rev[id]||[];$('dlg').innerHTML=`<div class="em">${x.e}</div><h3>${x.n}</h3><p>${x.d}</p><p class="mu">🌍 Saves ~${x.co} kg CO₂ · ♻️ replaces ${x.pl} plastic items · ⭐ ${x.r}</p><b>Reviews</b>${rs.map(r=>`<p class="mu">“${r}”</p>`).join("")||"<p class='mu'>No reviews yet.</p>"}<form onsubmit="event.preventDefault();rv(${id},this.t.value)"><input name="t" placeholder="Write a review" required><button>Post review</button></form><div class="row"><button onclick="dlg.close()">Close</button><button class="pr" onclick="add(${id});dlg.close()">Add to cart</button></div>`;dlg.showModal()}
+function rv(id,t){(rev[id]=rev[id]||[]).push(t);L('rev',rev);api('/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,t})});detail(id)}
+let promo=0;
+function openCart(){const ids=Object.keys(cart);let sub=ids.reduce((a,i)=>a+cart[i]*P.find(x=>x.id==i).p,0);
+$('dlg').innerHTML=`<h3>Your cart</h3>`+(ids.map(i=>{const x=P.find(y=>y.id==i);return `<div class="row"><span>${x.e} ${x.n}</span><span><button onclick="chg(${i},-1)">−</button> ${cart[i]} <button onclick="chg(${i},1)">+</button></span></div>`}).join("")||"<p class='mu'>Cart is empty.</p>")+
+(ids.length?`<div class="row"><input id="pc" placeholder="Promo code"><button onclick="promo=$('pc').value.toUpperCase()=='ECO10'?.1:0;openCart()">Apply</button></div><div class="row"><span>Subtotal</span><span>₹${sub}</span></div><div class="row"><span>Discount</span><span>−₹${Math.round(sub*promo)}</span></div><div class="row"><b>Total</b><b>₹${Math.round(sub*(1-promo))}</b></div>
+<form onsubmit="event.preventDefault();pay(${Math.round(sub*(1-promo))},this)"><input name="n" placeholder="Full name" required value="${user?user.name:''}"><input name="a" placeholder="Delivery address" required><select name="m"><option>Cash on delivery</option><option>UPI (demo)</option><option>Card (demo)</option></select><button class="pr">Place order</button></form>`:"")+`<button onclick="dlg.close()">Close</button>`;dlg.showModal()}
+function chg(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];sync();openCart()}
+async function pay(t,f){const o={items:cart,total:t,name:f.n.value,address:f.a.value,pay:f.m.value,email:user&&user.email,date:new Date().toISOString()};
+const r=await api('/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});const ords=L('orders')||[];ords.push(o);L('orders',ords);
+cart={};sync();$('dlg').innerHTML=`<h3>🎉 Order placed!</h3><p>Thank you, ${o.name}. Order #${r?r.id:'L'+Date.now().toString().slice(-6)} is confirmed (${r?'saved on server':'saved in browser'}).</p><button onclick="dlg.close()">Close</button>`}
+function openAcc(){const o=(L('orders')||[]).filter(x=>user&&x.email==user.email);
+$('dlg').innerHTML=user?`<h3>Hi, ${user.name}</h3><p class="mu">${user.email}</p><b>Order history</b>${o.map(x=>`<p class="mu">${x.date.slice(0,10)} · ₹${x.total} · ${Object.values(x.items).reduce((a,b)=>a+b,0)} items</p>`).join("")||"<p class='mu'>No orders yet.</p>"}<div class="row"><button onclick="user=null;L('user',null);ub();dlg.close()">Log out</button><button onclick="dlg.close()">Close</button></div>`:
+`<h3>Login / Register</h3><form onsubmit="event.preventDefault();login(this)"><input name="n" placeholder="Name" required><input name="e" type="email" placeholder="Email" required><input name="p" type="password" placeholder="Password" required><button class="pr">Continue</button></form><button onclick="dlg.close()">Close</button>`;dlg.showModal()}
+async function login(f){const u={name:f.n.value,email:f.e.value,password:f.p.value};const r=await api('/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});user={name:r?r.name:u.name,email:u.email};L('user',user);ub();openAcc()}
+function ub(){$('accBtn').textContent=user?user.name:'Account'}
+$('nl').onsubmit=async e=>{e.preventDefault();await api('/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('ne').value})});$('nm').textContent="Thanks for subscribing! 🌱";e.target.reset()};
+$('blog').innerHTML=B.map(b=>`<div class="card"><b>${b[0]}</b><span class="mu">${b[1]}</span></div>`).join("");
+cart=L('cart')||{};user=L('user');rev=L('rev')||{};ub();sync();
+api('/products').then(r=>{if(r&&r.length)prods=r;show()});show();
+</script></body></html>
